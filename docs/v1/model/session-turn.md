@@ -12,6 +12,7 @@
 | turn | `id`、`session_id`、`seq`（与 `session_id` 组成唯一约束）、`status`（`pending` / `running` / `done` / `failed`）、时间戳 | 符合规范 | 规范 |
 | message 归属 | 内部经 step 分层，消息挂 `step_id` | 符合规范 | 规范 |
 | message 字段 | `role`（`user` / `assistant` / `tool` / `system`）、`content`、`created_at`，`tool_call_id` 用于工具结果消息；正文与工具调用分表存储 | 按最小字段实现 | 子集（分表存储） |
+| message.thought | 思考正文单独存储，`message.list` 回传；不进模型请求 | 符合规范 | 规范 |
 | 派生结构 | compaction、fork、subagent 属于 agent 内部能力 | 不实现 | 子集 |
 
 差异性质定义见仓库根 `README.md`。
