@@ -14,7 +14,7 @@
 | `fs.write` / `fs.list` | 工具层提供，RPC 层不暴露 | 符合规范 | 规范 |
 | `config.get` | 返回完整 settings（providers 在独立配置，不含在内） | 符合规范 | 规范 |
 | `config.set` | 参数以 `payload` 包裹 | 符合规范 | 规范 |
-| `config.providers.get` / `config.providers.upsert` | 读写 provider 配置，写入以 `payload` 包裹 | 符合规范 | 规范 |
+| `config.providers.get` / `config.providers.upsert` | 读写 provider 配置，写入以 `payload` 包裹；`type` 参数（`llm`/`asr`/`t9n`，缺省 `llm`）按用途分流到对应配置文件 | 符合规范 | 规范 |
 | `control.confirm` | 服务端 challenge：以 `confirmationId` 确认，决策在服务端 | 符合规范 | 规范 |
 
 差异性质定义见仓库根 `README.md`。
