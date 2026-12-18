@@ -17,6 +17,10 @@
 | `device.config.providers.get` | `{type}` | `{providers}` | 读对端该类 provider 配置，`type` 缺省 `llm` |
 | `device.config.providers.upsert` | `{type, payload}` | `{ok}` | 按 `name` 写入或更新，`payload` 包裹数组 |
 | `device.config.providers.sync` | `{type, providers, mode}` | `{ok, applied}` | 整份同步；`mode` 为 `merge` / `replace` |
+| `device.phone.notify` | `{title?, text}` | `{ok}` | 在手机上发一条通知；见「手机能力」 |
+| `device.phone.clipboard.set` | `{text}` | `{ok}` | 把文字放到手机剪贴板；不提供读取 |
+| `device.phone.location` | — | `{lat, lon, accuracyM?, time, provider, fresh}` | 手机位置；`fresh` 为假表示取自系统保留的上一次定位 |
+| `device.phone.calendar` | `{from?, to?, limit?}` | `{from, to, events}` | 区间内的日程，早者在前 |
 
 ## 语义操作
 
@@ -33,6 +37,18 @@
 - `sync` 把发起端配置写到对端：`merge` 按 `name` 合并、`api_key` 为空时保留对端原值（默认）；`replace` 整份覆盖。
 - `applied` 为实际写入的 `name` 数组。
 - 配置属设备配置能力，不进入 agent 会话或工具系统。
+
+## 手机能力
+
+`device.phone.*` 让桌面智能体用手机本身的能力，由手机用户逐项授权：
+
+- 每项能力（`notify`、`clipboard`、`location`、`calendar`）在手机上各有一个开关，默认关闭；开关只能由用户在手机上拨动，不经 device-link 或界面自动化。
+- 开关关闭的命令不出现在 `device.info` 的 `capabilities` 里，调用时回失败响应；开关打开但系统权限未授予时同样回失败响应，错误信息说明去哪里开启。
+- 参数：`text` 必填，去首尾空白后不超过 4000 字符；`title` 缺省为应用名。`from`、`to` 为毫秒时间戳，`from` 缺省为当前时刻，`to` 缺省为 `from` 之后 7 天，跨度不超过 92 天；`limit` 缺省 50，最大 200。
+- 日程项：`{title, start, end, allDay, location?, calendar}`，时间为毫秒时间戳。
+- 剪贴板只写不读：系统不允许后台读取，且读取会泄露用户复制过的内容。
+- 位置：手机端应用在前台时取一次新定位；否则返回系统保留的最近定位（`fresh: false`），都没有时回失败响应。
+- 桌面侧只把这四条命令交给工具（授权标签 `device.phone`），工具不能经此触及文件、配置或界面。
 
 ## 文件边界
 
