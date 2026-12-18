@@ -11,6 +11,7 @@
 | 多服务器地址簿 | — | agent 实现多服务器切换后，按真实语义定义并转入 `config/` | 待定义 |
 | 历史终点 | 见 `model/history.md` | 消费方契约测试通过（终点截断 + bare 透传） | 建议采用 |
 | USB 设备互联 | 见 `device-link/` | 两端实现并按真实语义核对后转入对应 v1 枝 | 建议采用 |
+| web provider | 见 `config/web.md` | agent 从 `web-providers.json` 取联网服务凭证后转入 `v1/config/providers.md` | 建议采用 |
 
 ## 边界
 
