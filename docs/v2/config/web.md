@@ -44,4 +44,4 @@ agent 的 `providers/index.js` 加载 `providers/web/` 声明式适配器（至�
 
 ## 不在本页
 
-联网工具本身的约定（工具名、参数、结果文本、`web_fetch` 的安全限制）属于工具约定，另行定义。当前两端差异：agent 为 `web_search { queries: string[1..4] }` 与 `web_fetch`，结果前置外部内容不可信提示；mobile-agent 为 `web.search { query }` 与 `web.fetch`，无该提示。
+联网工具本身的约定（工具名、参数、结果文本、`web_fetch` 的安全限制）见 `../../v1/tools/web.md`。
