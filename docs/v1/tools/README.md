@@ -9,7 +9,6 @@
 | 字符集与长度 | 只用 `[a-zA-Z0-9_-]`，1–64 字符；OpenAI 与 Anthropic 的接口拒收不符合的工具名（点号即会被拒） | 符合规范 | 规范 |
 | 命名形状 | snake_case；文件工具用短名（`read`、`grep`），其余带分组前缀（`web_search`） | 一律 `<分组>_<动作>`（`fs_read`、`note_create`、`app_sessions_rename`），分组取第一个 `_` 之前 | 子集（命名形状） |
 | 两端共有的工具 | 同名、同参数（见各分册） | 符合规范 | 规范 |
-| 旧名 | — | 2026-12 前用点号（`fs.read`）；存量的用户智能体、会话快照、权限文件、历史工具调用在读取时改成新名 | 子集（迁移只在 mobile-agent） |
 
 RPC 命令（`config.providers.get`、`chat.send`）不交给模型，不受本页约束，仍用点号分段，见 `../rpc/`。
 
