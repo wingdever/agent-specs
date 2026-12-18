@@ -1,0 +1,53 @@
+{
+  "spec": "docs/v1/tools/README.md",
+  "source": "agent tools/<group>/<name>/registry.json",
+  "cases": [
+    {
+      "name": "web_search is declared the same way",
+      "op": "tools.definition",
+      "input": "web_search",
+      "output": {
+        "name": "web_search",
+        "mode": "read",
+        "group": "web",
+        "requires": [],
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "queries": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "queries"
+          ]
+        }
+      }
+    },
+    {
+      "name": "web_fetch is declared the same way",
+      "op": "tools.definition",
+      "input": "web_fetch",
+      "output": {
+        "name": "web_fetch",
+        "mode": "read",
+        "group": "web",
+        "requires": [],
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -32,3 +32,9 @@
 | `web.renderFetch` | `{ url, statusCode, body: { kind: "html"\|"text", content }, truncated, maxOutputChars }` | `web_fetch` 的结果文本（仅 `text` 用例：HTML 转换精度两端不同，见约定的「子集」） |
 | `web.validateUrl` | URL 字符串 | `"ok"`，或报错 |
 | `web.classifyContentType` | Content-Type 字符串 | `"html"`、`"text"` 或 `null` |
+
+### v1/tools/definitions.json（`docs/v1/tools/README.md`）
+
+| op | input | 结果 |
+|---|---|---|
+| `tools.definition` | 工具名 | 该工具定义的 `{ name, mode, group, requires, parameters }`，`requires` 缺省为 `[]`，`parameters` 去掉各层 `description` |
