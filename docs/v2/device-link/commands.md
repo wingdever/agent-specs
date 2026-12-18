@@ -7,8 +7,9 @@
 | 命令 | 参数 | 结果 | 说明 |
 |---|---|---|---|
 | `device.info` | — | `{platform, capabilities}` | 查询对端平台与能力；握手已交换，运行时可重查 |
-| `device.ui.tree` | — | `{ui}` | 拉取对端 UI 树，形状见 `ui-tree.md` |
-| `device.ui.act` | `{nodeId, action, value?}` | `{ok, ui}` | 按节点语义操作；`ui` 为操作后的新树，随响应自动回传 |
+| `device.ui.tree` | `{bounds?, audit?}` | `{screen, ui}` | 拉取对端 UI 树：当前所示、具名结构与可做动作，形状见 `ui-tree.md` |
+| `device.ui.act` | `{nodeId, action, value?, waitMs?}` | `{ok, settled, screen, ui}` | 按节点语义操作；等待界面稳定后随响应回传新树 |
+| `device.ui.text` | `{nodeId, maxChars?}` | `{nodeId, name, type, text, length, truncated}` | 只读：单个节点的完整文本（树中标 `cut` 的长文本），保留换行；见 `ui-tree.md`「读全文」 |
 | `device.fs.list` / `read` / `write` / `remove` | 见 `files.md` | 见 `files.md` | 文件读写，均带 `root` 参数 |
 | `device.fs.readChunk` / `writeChunk` | 见 `files.md` | 见 `files.md` | 二进制分片传输，均带 `root` 参数 |
 | `device.storage.status` | — | `{app, dedicated, managed}` | 三层目录状态：app 路径、dedicated 绑定、managed 条目与当前项 |
@@ -19,21 +20,10 @@
 
 ## 语义操作
 
-`device.ui.act` 仅接受语义动作，不接受屏幕坐标。动作与 `value`：
+`device.ui.act` 仅接受语义动作，不接受屏幕坐标；动作集、全局动作（`nodeId: "screen"`）、受保护节点与等待稳定的规则见 `ui-tree.md`「动作」。
 
-| action | value | 含义 |
-|---|---|---|
-| `click` | — | 点击目标节点 |
-| `longPress` | — | 长按目标节点 |
-| `setText` | 字符串 | 向可编辑节点写入文本 |
-| `scroll` | `up` / `down` / `left` / `right` | 对可滚动节点滚动或翻页 |
-| `toggle` | — | 勾选 / 切换开关状态 |
-| `focus` | — | 将焦点移到目标节点 |
-| `select` | — | 选中目标节点 |
-
-- `nodeId` 必须来自最近一次 `ui` 树；节点不在树中、或动作与节点能力不符时回失败响应。
-- 动作执行成功后，结果的 `ui` 为执行后的最新树；失败时不回传 `ui`。
-- 每次成功的 `device.ui.act` 响应都携带 `ui`，调用方无需再拉一次。
+- 只接受目标节点 `actions` 中列出的动作；`nodeId` 为具名路径，节点不存在或动作不在其 `actions` 中时回失败响应。
+- 成功响应携带操作后的 `screen` 与 `ui`，调用方无需再拉一次。
 
 ## Provider 配置
 
