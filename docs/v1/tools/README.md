@@ -10,6 +10,8 @@
 | 命名形状 | snake_case；文件工具用短名（`read`、`grep`），其余带分组前缀（`web_search`） | 一律 `<分组>_<动作>`（`fs_read`、`note_create`、`app_sessions_rename`），分组取第一个 `_` 之前 | 子集（命名形状） |
 | 两端共有的工具 | 同名、同参数（见各分册） | 符合规范 | 规范 |
 
+文件工具两端不同名（agent `read`/`write`/`glob`/`grep`，mobile-agent `fs_read`/`fs_write`/`fs_list`/`fs_search` 等），按扩展处理、不改名：工具名只给模型看，不影响客户端驱动任一运行时；改名要动工具定义、profile、权限配置与已存会话的 profile 快照，收益抵不过成本。对应关系记在实现清单的 `note`。
+
 ## 工具定义
 
 工具以数据声明，一个工具一个 JSON 文件；两端共用以下字段：

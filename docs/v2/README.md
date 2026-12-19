@@ -6,16 +6,14 @@
 
 | 约定项 | 目标形状 | 转正条件 | 状态 |
 |---|---|---|---|
-| 配对 | — | agent 实现 M7.5 配对接口后，按真实语义定义并转入 `rpc/` | 待定义 |
-| 认证 | — | agent 实现 M7.5 令牌入口后，按真实语义定义并转入 `config/` | 待定义 |
+| 配对 | 见 `remote/auth.md`：二维码（主机指纹 + 一次性配对码）或电脑上确认，把客户端公钥写入 `authorized_keys`；`remote.pair` / `remote.pairing.start` / `remote.devices` / `remote.revoke` | agent 实现 `remote.*` 后转入 `v1/rpc/` | 建议采用 |
+| 认证 | 见 `remote/auth.md`：ssh 式公私钥，双向 TLS；客户端证书公钥在 `authorized_keys` 即授权，客户端按主机指纹固定证书；新错误码 `unpaired` | agent 实现远程监听与密钥文件后转入 `v1/config/` | 建议采用 |
 | 多服务器地址簿 | — | agent 实现多服务器切换后，按真实语义定义并转入 `config/` | 待定义 |
 | 历史终点 | 见 `model/history.md` | 消费方契约测试通过（终点截断 + bare 透传） | 建议采用 |
-| USB 设备互联 | 见 `device-link/` | 两端实现并按真实语义核对后转入对应 v1 枝 | 建议采用 |
 | web provider | 见 `config/web.md` | agent 从 `web-providers.json` 取联网服务凭证后转入 `v1/config/providers.md` | 建议采用 |
 
 ## 边界
 
-- 目标形状写在分册；远程控制面条目的目标形状列留空，待 agent 产生事实语义后填写。
+- 目标形状写在分册。远程控制面的配对与认证已给出目标形状（`remote/auth.md`），先于 agent 实现，供两端照此实现；多服务器地址簿仍待定义。
 - 不复制 v1 已有约定；v1 未覆盖的能力才进本枝。
-- 远程控制面约定的消费方是 agent 服务与 flutter-agent 客户端；转正后按 v1 的 PR 评审与契约测试规则维护。
-- `device-link/` 枝的消费方是 agent 与 mobile-agent 两端；命令面与 `v1/rpc/` 平行，不共用命名空间。
+- 远程控制面约定的消费方是 agent 服务与客户端（mobile-agent、flutter-agent）；转正后按 v1 的 PR 评审与契约测试规则维护。
