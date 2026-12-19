@@ -1,6 +1,6 @@
 # 远程控制：配对与认证（建议采用）
 
-客户端（手机上的 mobile-agent、将来的 flutter-agent）经网络控制电脑上的 agent。认证按 ssh 的公私钥模型：每台客户端持有自己的密钥对，agent 保存它信任的客户端公钥；网络上不传任何可复用的秘密。设计取舍见 `../../../ledger/decisions/remote-auth.md`。
+客户端（手机上的 mobile-agent）经网络控制电脑上的 agent。认证按 ssh 的公私钥模型：每台客户端持有自己的密钥对，agent 保存它信任的客户端公钥；网络上不传任何可复用的秘密。设计取舍见 `../../../ledger/decisions/remote-auth.md`。
 
 本分册只管"谁能连、怎么连"。连上之后的命令、事件、结果形状与本地一致，按 v1。
 

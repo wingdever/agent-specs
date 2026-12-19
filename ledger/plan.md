@@ -9,7 +9,6 @@ v1 的 RPC、事件、配置（含 agent profile）、会话模型、历史访�
 - 建立消费方契约测试，覆盖 RPC 命令、事件帧、配置字段的关键形状、历史访问的终点截断与 bare 透传，以及流式渲染的 delta 顺序追加、`result` 完整文本与安全渲染。
 - v2 远程控制：配对与认证已写入 `docs/v2/remote/auth.md`；下一步 agent 实现远程监听、主机密钥、`authorized_keys` 与 `remote.*`，再由 mobile-agent 实现客户端；多服务器地址簿待定义。
 - agent 实现历史终点参数后，把 `docs/v2/model/history.md` 条目转入 `docs/v1/model/history.md`。
-- 待 mobile-agent 实现完成后，再推进 flutter-agent 的约定落地。
 
 ## 验收
 
