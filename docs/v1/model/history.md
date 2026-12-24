@@ -27,7 +27,7 @@ bare 形态不校验调用方历史的 `tool_call_id` 配对；消息是否落�
 | 条目 | 规范（agent 事实） | mobile-agent | 差异性质 |
 |---|---|---|---|
 | transcript | 原始消息 append-only；压缩与遮蔽不改原文 | 符合规范 | 规范 |
-| surface | 模型可见历史：原始消息按序回放并应用遮蔽区间 | 最小投影：按序回放与工具调用配对，无压缩 / fork | 子集 |
+| surface | 模型可见历史：原始消息按序回放并应用遮蔽区间 | 按序回放、工具调用配对与 fork 继承截断，无压缩 | 子集 |
 | system | 不进 surface，请求时单独前置 | 无 system 前缀 | 子集 |
 
 ## 3 回放算法
@@ -49,9 +49,11 @@ flowchart TB
 3. 按 `seq` 顺序应用成功的压缩：把 `[start_seq, end_seq]` 替换为 checkpoint；`start_seq=0` 表示从整段历史头部替换。
 4. `system` 单独前置，拼上 surface 节点与本轮 pending 输入。
 
+`session.fork` 的 `boundary` 决定继承边界：整数为父会话某条消息的 `surface_seq`（含该消息），`"before-last-user"` 为最后一条 `user` 消息之前（不含该条与其后的回复），缺省为最后一个已完成轮次的末尾。子会话的 `parent_boundary_seq` 存边界对应序号，回放时截断到该处；父会话后续新增消息不影响子会话。重试时以 `boundary: "before-last-user"` 派生子会话，再以原 `user` 文本对该子会话调 `chat.send`，模型收到的历史不含被重试的旧回复，原会话与旧回复完整保留。
+
 | 条目 | 规范（agent 事实） | mobile-agent | 差异性质 |
 |---|---|---|---|
-| fork 继承与冻结 | 子会话继承父会话截至边界的历史；父后续变化不影响子 | 未实现 | 子集 |
+| fork 继承与冻结 | 子会话继承父会话截至边界的历史；父后续变化不影响子 | 符合规范 | 规范 |
 | 压缩 checkpoint 替换 | 区间替换为摘要节点，原始行保留 | 未实现 | 子集 |
 
 ## 4 不变量

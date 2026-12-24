@@ -2,7 +2,7 @@
 
 ## 当前形态
 
-agent 生态的统一约定仓库，只存约定，不存实现代码，也不生成消费方代码。v1 覆盖 RPC 命令与事件、provider 与权限配置、agent profile、会话逻辑模型、历史访问、前端流式渲染与设备互联（device-link）；历史访问的二维调用模型、两条投影、回放算法与 `chat.send` 结果形状定义于 `docs/v1/model/history.md`，流式渲染的四步消费形式定义于 `docs/v1/ui/stream-render.md`。规范取自 agent 的真实对外语义，agent 天然符合；mobile-agent 按规范实现，能力差异按「子集」标注。
+agent 生态的统一约定仓库，只存约定，不存实现代码，也不生成消费方代码。v1 覆盖 RPC 命令与事件、provider 与权限配置、agent profile、会话逻辑模型、历史访问、前端流式渲染与设备互联（device-link）；历史访问的二维调用模型、两条投影、回放算法与 `chat.send` 结果形状定义于 `docs/v1/model/history.md`，流式渲染的四步消费形式定义于 `docs/v1/ui/stream-render.md`。规范取自 agent 的真实对外语义，agent 天然符合；mobile-agent 按规范实现，能力差异按「子集」标注。`session.fork` 与 fork 继承冻结为两端规范能力。
 
 v2 收录建议目标：历史终点定义于 `docs/v2/model/history.md`；远程控制的配对与认证定义于 `docs/v2/remote/auth.md`（ssh 式公私钥、双向 TLS、二维码配对），agent（服务端与配对界面）与 mobile-agent 客户端已实现，尚未经局域网真机扫码联调；多服务器地址簿待定义。
 

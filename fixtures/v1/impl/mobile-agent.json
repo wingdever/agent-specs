@@ -21,6 +21,7 @@
     "session.update": {"status": "subset", "doc": "docs/v1/rpc/commands.md"},
     "session.create": {"status": "subset", "doc": "docs/v1/rpc/commands.md"},
     "session.trajectory": {"status": "subset", "doc": "docs/v1/rpc/commands.md"},
+    "session.fork": {"status": "spec", "doc": "docs/v1/rpc/commands.md"},
     "control.catalog": {"status": "subset", "doc": "docs/v1/rpc/commands.md"},
     "control.describe": {"status": "subset", "doc": "docs/v1/rpc/commands.md"},
     "agent.tools": {"status": "extension"},

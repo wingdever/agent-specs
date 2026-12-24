@@ -21,6 +21,7 @@
     "session.update": {"status": "spec", "doc": "docs/v1/rpc/commands.md"},
     "session.create": {"status": "spec", "doc": "docs/v1/rpc/commands.md"},
     "session.trajectory": {"status": "spec", "doc": "docs/v1/rpc/commands.md"},
+    "session.fork": {"status": "spec", "doc": "docs/v1/rpc/commands.md"},
     "control.catalog": {"status": "spec", "doc": "docs/v1/rpc/commands.md"},
     "control.describe": {"status": "spec", "doc": "docs/v1/rpc/commands.md"},
     "call.list": {"status": "extension"},

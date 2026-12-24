@@ -11,6 +11,7 @@
 | `control.describe` | `{name}` → 单个命令的描述，带 `params` | 符合规范，形状同上 | 子集 |
 | `session.list` | `{workspace_id?, includeDeleted?}` → 会话行数组，按 `updated_at` 倒序；行字段见下文 | 符合规范；行另带 `model`、`workspace_path`；按目录过滤用 `workspacePath`（扩展），不认 `workspace_id` | 子集（多 workspace 能力） |
 | `session.create` | `{payload: {workspace_id, name, activity?, profile_id?, …}}` → 新会话行；`workspace_id` 必填（缺则 `invalid_params`），客户端从 `workspace.list` 取；随后以新行的 `id` 调 `chat.send` | 无 workspace 实体，不认 `workspace_id`；认 `name`、`profile_id`（智能体，缺省 `main`）与 `workspace_path`（扩展，绑定设备目录）；`profile_id: auto` 拒绝（自动选择只经 `chat.send`，新 id 随 `routed` 事件给出） | 子集 |
+| `session.fork` | `{session_id, boundary?}` → 新会话行；`boundary` 为父会话消息的 `surface_seq` 或 `"before-last-user"`，缺省为父会话最后一个已完成轮次的末尾；子会话不复制父历史，只记录继承边界，父会话完整保留 | 符合规范；本地以 `messages.id` 作等价单调递增序号 | 规范 |
 | `session.trajectory` | `{session_id}` → 整个会话：`[{id, seq, status, steps: [{id, seq, status, messages: [消息行], calls: [调用行]}]}]`；工具结果在调用行的 `result`，`messages` 里没有 `tool` 行 | 符合规范；调用行另带 `reply_id`（所属 assistant 消息），无 `description`、`status`、`error`、`category` | 子集 |
 | `session.update` | `{payload: {id, name?, description?, …}}`，改会话字段 | 只认 `name` | 子集 |
 | `session.delete` | `{payload: {id, hard?}}`；缺省软删除（标记 `deleted_at`，可恢复），`hard: true` 连同所有行彻底删除 | 符合规范；软删除的会话 30 天后自动清除 | 规范 |
