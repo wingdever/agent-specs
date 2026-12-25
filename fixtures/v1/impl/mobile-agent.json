@@ -54,7 +54,9 @@
     "voice.get": {"status": "extension"},
     "voice.transcribe": {"status": "extension"},
     "voice.update": {"status": "extension"},
-    "voice.delete": {"status": "extension"}
+    "voice.delete": {"status": "extension"},
+    "session.subscribe": {"status": "extension", "doc": "docs/v2/remote/ui-sync.md"},
+    "chat.stop": {"status": "extension"}
   },
   "events": {
     "token": {"status": "spec", "doc": "docs/v1/rpc/events.md"},
@@ -71,7 +73,11 @@
     "tool_calls": {"status": "extension"},
     "stats": {"status": "extension"},
     "routed": {"status": "extension"},
-    "ui-step": {"status": "extension"}
+    "ui-step": {"status": "extension"},
+    "session.upsert": {"status": "extension", "doc": "docs/v2/remote/ui-sync.md"},
+    "sync-snapshot": {"status": "extension", "doc": "docs/v2/remote/ui-sync.md"},
+    "message": {"status": "extension", "doc": "docs/v2/remote/ui-sync.md"},
+    "approval-resolved": {"status": "extension", "doc": "docs/v2/remote/ui-sync.md"}
   },
   "tools": {
     "web_search": {"status": "spec", "doc": "docs/v1/tools/web.md"},
