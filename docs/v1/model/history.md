@@ -8,14 +8,15 @@
 
 | | 服务端重建（默认） | 调用方携带历史 |
 |---|---|---|
-| persisted | surface + 本轮输入 | `contextMessages` 注入请求，不落库 |
+| persisted | 回放 surface 并附本轮输入；只落本轮新增消息 | `contextMessages` 注入请求，不落库 |
 | bare | 不成立（无 surface 可重建） | 整包 `messages` 透传，不落库 |
 
-本轮输入取 `messages` 最后一条 `role=user`；服务端重建形态下其余元素不参与请求。
+普通发送时本轮输入取 `messages` 最后一条 `role=user`；省略 `messages` 并带 `sessionId` 时进入尾巴续跑，直接复用会话尾巴链上已有的最后一条 `user` 消息，不追加新消息。
 
 | 条目 | 规范（agent 事实） | mobile-agent | 差异性质 |
 |---|---|---|---|
 | persisted + 服务端重建 | 回放 surface 并附本轮输入；只落本轮新增消息 | 符合规范 | 规范 |
+| persisted + 尾巴续跑 | 省略 `messages`，复用尾巴链上最后一条 `user`；`chat.send` 结果返回 `tail_message_id` 与 `last_user_message_id` | 符合规范 | 规范 |
 | persisted + 调用方携带 | `contextMessages` 注入请求，不落库 | 未实现 | 子集 |
 | bare + 调用方携带 | 整包 `messages` 直接作为请求，不落库；单次模型请求 | 未实现 | 子集 |
 | bare + 服务端重建 | 不成立 | 不成立 | — |
@@ -26,44 +27,40 @@ bare 形态不校验调用方历史的 `tool_call_id` 配对；消息是否落�
 
 | 条目 | 规范（agent 事实） | mobile-agent | 差异性质 |
 |---|---|---|---|
-| transcript | 原始消息 append-only；压缩与遮蔽不改原文 | 符合规范 | 规范 |
-| surface | 模型可见历史：原始消息按序回放并应用遮蔽区间 | 按序回放、工具调用配对与 fork 继承截断，无压缩 | 子集 |
-| system | 不进 surface，请求时单独前置 | 无 system 前缀 | 子集 |
+| 消息链 | `messages` 按 `prev_message_id` 从链首到尾巴串起会话的全部可见历史；共享前缀只存一份 | 符合规范 | 规范 |
+| surface | 模型可见历史：从最近可达压缩锚点之后开始，按链顺序回放消息，附工具调用与工具结果配对 | 符合规范；无压缩锚点 | 子集 |
+| trajectory | 按 `turn_id` / `step_id` 与组内序号投影轮次、步骤、消息和调用；工具结果在调用行的 `result` | 符合规范；调用行另带 `reply_id`，无 `description`、`status`、`error`、`category` | 子集 |
+| system | 不进 surface，请求时单独前置 | 符合规范 | 规范 |
 
 ## 3 回放算法
 
-```mermaid
-flowchart TB
-    A["读本会话原始消息<br/>按 surface_seq 升序"] --> B{"有 fork 继承？"}
-    B -->|是| C["递归回放父会话<br/>截断到 parent_boundary_seq<br/>祖先链防环"]
-    B -->|否| D["本会话节点"]
-    C --> D
-    D --> E["按 seq 应用成功压缩<br/>区间替换为 checkpoint<br/>start_seq=0 吸收继承段"]
-    E --> F["请求 = system + surface + pending"]
-```
-
 步骤：
 
-1. `surface_seq` 按 session 单调分配且不复用；跨会话定位用 `(sessionId, surface_seq)`。
-2. fork 子会话递归回放父会话，截断到 `parent_boundary_seq`，沿祖先链防环。
-3. 按 `seq` 顺序应用成功的压缩：把 `[start_seq, end_seq]` 替换为 checkpoint；`start_seq=0` 表示从整段历史头部替换。
-4. `system` 单独前置，拼上 surface 节点与本轮 pending 输入。
-
-`session.fork` 的 `boundary` 决定继承边界：整数为父会话某条消息的 `surface_seq`（含该消息），`"before-last-user"` 为最后一条 `user` 消息之前（不含该条与其后的回复），缺省为最后一个已完成轮次的末尾。子会话的 `parent_boundary_seq` 存边界对应序号，回放时截断到该处；父会话后续新增消息不影响子会话。重试时以 `boundary: "before-last-user"` 派生子会话，再以原 `user` 文本对该子会话调 `chat.send`，模型收到的历史不含被重试的旧回复，原会话与旧回复完整保留。
-
-| 条目 | 规范（agent 事实） | mobile-agent | 差异性质 |
-|---|---|---|---|
-| fork 继承与冻结 | 子会话继承父会话截至边界的历史；父后续变化不影响子 | 符合规范 | 规范 |
-| 压缩 checkpoint 替换 | 区间替换为摘要节点，原始行保留 | 未实现 | 子集 |
+1. 从会话行的 `tail_message_id` 沿 `prev_message_id` 回溯至链首，再反转为从旧到新的消息序列；用已访问集合防环。
+2. 在链上找到 `covers_until_message_id` 可达的最近压缩锚点，surface 从该锚点之后的第一条消息开始，并置入锚点摘要作为 checkpoint 节点。
+3. 从 `calls` 按 `reply_id` 取助手消息的工具调用，附带到对应 assistant 节点；工具结果取 `role=tool` 消息的 `content`，按 `tool_call_id` 与调用成对。
+4. `system` 单独前置，拼上 surface 节点与本轮 pending 输入；轮次续跑时不再追加 pending 输入。
+5. 废弃尾巴保留在库中，可以通过其 `tail_message_id` 单独读取历史；新尾巴从分支点沿共享前缀回放，自动继承前缀上的压缩锚点。
 
 ## 4 不变量
 
 - 原始消息行不改写；压缩与遮蔽只作用于 surface 投影。
 - `tool_calls` 与 `tool` 结果按 `call_id` 成对，工具结果按调用顺序回灌。
+- 废弃尾巴不再追加消息；`session.list` 默认只列 `discarded_at` 为空且未进回收站的行。
 - 一轮只追加本轮新增消息，回放结果不回写为消息。
-- step 对应一次模型请求；工具循环中的后续请求另起 step。
+- 步骤对应一次模型请求；工具循环中的后续请求另起步骤。
 
-## 5 chat.send 结果
+## 5 重生成
+
+重生成复用最后一条 `user` 消息，不新建用户消息：
+
+1. `session.discard {session_id}` 将当前尾巴标为废弃，旧回复留在库中。
+2. `session.branch {session_id, from_message_id}` 从该 `user` 消息处分出新尾巴，新会话的 `tail_message_id` 指向该消息。
+3. `chat.send {session_id}` 省略 `messages`，从新尾巴指向的 `user` 消息之后生成回复。
+
+连续多次重生成时，每次都废弃前一条尾巴并从同一条 `user` 消息分叉，会话列表只出现最新的活跃叶子。路由记录不随尾巴废弃。
+
+## 6 chat.send 结果
 
 结果为 assistant 消息对象；会话靠 cursor 延续，本轮 session 成为后续省略 `sessionId` 调用的默认值。
 
@@ -71,5 +68,6 @@ flowchart TB
 |---|---|---|---|
 | `role` / `content` | 固定 `assistant` / 回复文本 | 符合规范 | 规范 |
 | `tool_calls` / `finish_reason` | 模型原始回复字段，存在时返回 | 最终回复无调用时不返回 | 子集 |
+| `tail_message_id` / `last_user_message_id` | 持久化会话的尾巴与最后一条用户消息 id | 符合规范 | 规范 |
 | `stepId` / `sessionId` / `messageId` | 不返回 | 不返回 | 规范 |
 | cursor 延续 | 省略 `sessionId` 时用本轮 session | 显式携带 `sessionId` | 子集 |

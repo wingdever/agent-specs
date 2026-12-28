@@ -78,7 +78,7 @@ session.subscribe
 ```
 { type: "session.upsert", session: {
     id, workspace_id, kind, name, description, activity,
-    profile_id, deleted_at, created_at, updated_at
+    profile_id, tail_message_id, discarded_at, deleted_at, created_at, updated_at
   } }
 ```
 
