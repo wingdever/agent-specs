@@ -19,7 +19,7 @@
 | `session.restore` | `{payload: {id}}`，撤销软删除 | 符合规范 | 规范 |
 | `agent.list` | `{main, agents}`：`main` 为缺省智能体，`agents` 为其余 profile，各项为完整 profile | `{agents}`：`main` 在首位，各项只有 `id`/`name`/`description`/`tools`；隐藏 profile 不列出 | 子集（结果形状） |
 | `agent.get` | `{id}`；缺省或 `main` 返回缺省智能体，不存在返回 `null` | 不存在时报错；另返回 `builtin`/`custom`/`hidden` | 子集 |
-| `agent.upsert` | `{payload: {id?, name, identity, persona, instructions, provider, model, effort, tools, …}}`；缺省 `id` 即 `main`；先校验全部文件再写入 | 只认 `id`/`name`/`description`/`instructions`/`tools`，其余字段原样保留；`description` 是扩展 | 子集 |
+| `agent.upsert` | `{payload: {id?, name, description, identity, persona, instructions, provider, model, effort, tools, …}}`；缺省 `id` 即 `main`；先校验全部文件再写入 | 只认 `id`/`name`/`description`/`instructions`/`tools`，其余字段原样保留 | 子集 |
 | `agent.delete` | `{id}`；`main` 不能删；返回 `{deleted: true}` | 删用户目录；同名内置项随之恢复，另返回 `restoredBuiltin` | 规范 |
 | `message.list` | `{step_id, session_id?}` → 该 step 的消息行数组，按 `seq`；带 `session_id` 时只返回该尾巴链路上的消息，避免共享前缀步混入其它分支的回复 | 符合规范；含工具结果行（`role: tool`，带 `tool_call_id`） | 子集 |
 | `models.capabilities` | 按 `model` 查询能力，返回上下文窗口、effort 等 | 符合规范 | 规范 |
