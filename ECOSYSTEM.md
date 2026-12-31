@@ -22,6 +22,7 @@
 - `mobile-agent` 是随身入口与远程控制面；
 - `agent` 云端节点（`host.js`）是常驻工作环境，承载持续运行的任务与工作区；
 - `agent-specs` 保障手机可靠控制云端节点；
+- `codebuddy-service` 在云端节点上用 CodeBuddy 免费额度执行 kb-tree 学习问答与写回、只读安全审查与自管理，并以自托管控制台/手机 runtime 暴露；
 - `rag`、`kb-tree`、`skills-hub` 服务于学习与资料；
 - `channel-service` 可作为任务通知与 IM 触达；
 - 桌面节点暂作开发与本地能力节点；`coopnet` 与 `Games/pvz` 不占当前主线。
@@ -59,6 +60,10 @@
 
 - **sysmgr** — Arch Linux 系统管理 Web 控制台，core + 插件式功能模块（包、服务、端口、进程、存储、应用、项目等）。`projects` 模块是 `~/Projects` 的运行登记册：项目登记、端口归属与应用绑定；其余模块提供宿主环境事实（服务状态、监听端口、进程、磁盘）。当前未被 agent 通过 MCP/HTTP 消费，是机器侧的运维与登记控制面。
 
+### 执行服务
+
+- **codebuddy-service** — CodeBuddy 外部 worker 服务。独占 CodeBuddy CLI 登录态与凭据、worker 实例配置（含 kb-answer、server-audit、codebuddy-manager 等）、ACP 会话与报告历史、每日签到与剩余积分查询，对外暴露 HTTP/SSE 与自托管控制台；agent 的路由层、桌面浏览器与 mobile-agent 都是它的消费者，Task/Assignment/Report 治理与角色接管留在 agent。
+
 ### 能力服务
 
 - **rag** — 检索引擎。对任意路径下的文档集建向量索引，经 MCP 暴露 `search_docs`、`ask_docs`、`reindex_docs`、`rag_stats`、`list_collections`。当前文档集为 `default`（`~/Documents`）与 `kbtree`（kb-tree 的知识树）。
@@ -90,6 +95,11 @@ flowchart LR
 
     D <-->|HTTP / SSE| C[channel-service]
     S <-->|HTTP / SSE| C
+
+    CS[codebuddy-service]
+    D -->|HTTP / SSE 派工与报告| CS
+    S -->|HTTP / SSE 派工与报告| CS
+    CS -->|ACP| CB[CodeBuddy CLI]
 
     R[rag]
     K[kb-tree]
@@ -124,7 +134,7 @@ flowchart LR
 
 agent-specs 当前约束 `agent`（桌面与云端同一语义）与 `mobile-agent` 两端的对外语义，覆盖 RPC 命令与事件、配置、会话逻辑模型、前端流式渲染、模型工具与桌面-Android 设备互联。v1 是事实约定；v2 是尚无事实语义能力的建议目标，转正前不构成违约。
 
-channel-service、rag、kb-tree、skills-hub、docindex、netseeker、sysmgr 是 Agent 技术生态成员，但不属于当前约定范围；它们与 agent 的对接方式（HTTP/SSE、MCP、技能加载）由各自仓库的文档说明。network-relay 的协议与身份约定规划进入 v2（`docs/v2/relay/`、`docs/v2/identity/`），成文前不构成本仓库的约定。coopnet 与 Games/pvz 不属于 Agent 技术生态，不与 agent-specs 发生约定关系。
+channel-service、codebuddy-service、rag、kb-tree、skills-hub、docindex、netseeker、sysmgr 是 Agent 技术生态成员，但不属于当前约定范围；它们与 agent 的对接方式（HTTP/SSE、MCP、技能加载）由各自仓库的文档说明。network-relay 的协议与身份约定规划进入 v2（`docs/v2/relay/`、`docs/v2/identity/`），成文前不构成本仓库的约定。coopnet 与 Games/pvz 不属于 Agent 技术生态，不与 agent-specs 发生约定关系。
 
 ## 数据分工
 
@@ -133,6 +143,7 @@ channel-service、rag、kb-tree、skills-hub、docindex、netseeker、sysmgr 是
 - **skills-hub 与其他项目**：技能元信息以 skills-hub 的 `index.csv` 为唯一真值源；技能正文可留在本项目或经登记引用上游仓库，`~/.agents/skills` 只做装载。
 - **docindex**：面向 Markdown 知识库做元数据审查与检索，索引库可从文件重建；知识内容仍以文件为准。
 - **channel-service**：消息历史与平台凭据由通道服务独占，agent 侧不落第二份。
+- **codebuddy-service**：CodeBuddy 登录态与凭据、worker 实例配置、ACP 会话、报告历史由本服务独占，agent 只持有 Task/Assignment/Report 治理事实。
 - **network-relay**：只存收发端到端加密后的密文与公开资料，不持有用户身份与通讯录；身份密钥由客户端持有。
 - **sysmgr**：系统状态实时查询，SQLite 只存用户自己的知识（项目、端口用途、归属等）。
 
