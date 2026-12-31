@@ -25,6 +25,7 @@
 - `codebuddy-service` 在云端节点上用 CodeBuddy 免费额度执行 kb-tree 学习问答与写回、只读安全审查与自管理，并以自托管控制台/手机 runtime 暴露；
 - `rag`、`kb-tree`、`skills-hub` 服务于学习与资料；
 - `channel-service` 可作为任务通知与 IM 触达；
+- `sysmgr` 在服务器侧提供安全事实、提议与受控执行，供 `codebuddy-service` 与 `agent-host` 消费；本机侧做运维与登记；
 - 桌面节点暂作开发与本地能力节点；`coopnet` 与 `Games/pvz` 不占当前主线。
 
 ### 三节点
@@ -50,6 +51,8 @@
 
 两者作用不同，先不统一，也不互相替代。节点间委托任务与分享能力的授权建立在设备身份上，不借用用户身份。
 
+设备身份还用于服务器高危动作的提议决定：手机设备密钥签「提议 id + 动作 id + 参数规范化哈希 + 选择 + 过期时间」，`sysmgr` 的 root 特权助手用 `agent` 的已授权设备公钥表验签并查单次使用记录后执行；决定可经任意渠道搬运，验签只在执行点。
+
 ### 连接与用户间互通
 
 - **network-relay** — 网络中继，给没有公网地址的设备做端到端加密的存储转发。中继读不到内容、认不出用户、不做判断、不是中心；任何人可用一条命令运行，用户自选并随时更换。提供私密队列、公开槽、公开群组与机器人 SDK，协议约定规划写入 agent-specs v2 的 `relay/` 与 `identity/`，尚未成文。
@@ -58,7 +61,7 @@
 
 ### 宿主
 
-- **sysmgr** — Arch Linux 系统管理 Web 控制台，core + 插件式功能模块（包、服务、端口、进程、存储、应用、项目等）。`projects` 模块是 `~/Projects` 的运行登记册：项目登记、端口归属与应用绑定；其余模块提供宿主环境事实（服务状态、监听端口、进程、磁盘）。当前未被 agent 通过 MCP/HTTP 消费，是机器侧的运维与登记控制面。
+- **sysmgr** — 系统管理 Web 控制台，core + 插件式功能模块（包、服务、端口、进程、存储、应用、项目等）。`projects` 模块是 `~/Projects` 的运行登记册：项目登记、端口归属与应用绑定；其余模块提供宿主环境事实（服务状态、监听端口、进程、磁盘）。运行在本机（Arch）与服务器（Ubuntu，`agent` 用户）两处：本机侧做运维与登记；服务器侧另提供 `network`、`security`、`proposals` 模块，给出暴露面、防火墙、sshd 与凭据权限、更新与登录摘要等安全事实和确定性候选，流转高危动作提议，并由 root 特权助手按动作分级执行——低风险收窄动作（封单个源 IP、收紧凭据权限、重启异常服务）直接放行，高危动作（sshd / 防火墙策略、软件更新、启停公网服务、改监听或 TLS 配置、增删设备授权、批量封禁）须带设备签名的提议决定、在助手内验签后执行。服务器侧事实与提议经 HTTP API / CLI 供 `codebuddy-service` 的审查 worker 与 `agent-host` 消费。
 
 ### 执行服务
 
@@ -118,6 +121,9 @@ flowchart LR
 
     Y[sysmgr]
     Y -.->|项目 / 端口 / 服务登记| D
+    S <-->|HTTP / CLI 安全事实、提议、签名决定| Y
+    CS <-->|HTTP / CLI 审查事实与提议| Y
+    M -.->|经同设备渠道读提议、提交意见与签名决定| Y
 
     R -.->|kbtree 文档集| K
     H -.->|软链装载| D
@@ -134,7 +140,7 @@ flowchart LR
 
 agent-specs 当前约束 `agent`（桌面与云端同一语义）与 `mobile-agent` 两端的对外语义，覆盖 RPC 命令与事件、配置、会话逻辑模型、前端流式渲染、模型工具与桌面-Android 设备互联。v1 是事实约定；v2 是尚无事实语义能力的建议目标，转正前不构成违约。
 
-channel-service、codebuddy-service、rag、kb-tree、skills-hub、docindex、netseeker、sysmgr 是 Agent 技术生态成员，但不属于当前约定范围；它们与 agent 的对接方式（HTTP/SSE、MCP、技能加载）由各自仓库的文档说明。network-relay 的协议与身份约定规划进入 v2（`docs/v2/relay/`、`docs/v2/identity/`），成文前不构成本仓库的约定。coopnet 与 Games/pvz 不属于 Agent 技术生态，不与 agent-specs 发生约定关系。
+channel-service、codebuddy-service、rag、kb-tree、skills-hub、docindex、netseeker、sysmgr 是 Agent 技术生态成员，但不属于当前约定范围；它们与 agent 的对接方式（HTTP/SSE、MCP、技能加载、HTTP/CLI）由各自仓库的文档说明。network-relay 的协议与身份约定规划进入 v2（`docs/v2/relay/`、`docs/v2/identity/`），成文前不构成本仓库的约定。coopnet 与 Games/pvz 不属于 Agent 技术生态，不与 agent-specs 发生约定关系。
 
 ## 数据分工
 
@@ -145,7 +151,7 @@ channel-service、codebuddy-service、rag、kb-tree、skills-hub、docindex、ne
 - **channel-service**：消息历史与平台凭据由通道服务独占，agent 侧不落第二份。
 - **codebuddy-service**：CodeBuddy 登录态与凭据、worker 实例配置、ACP 会话、报告历史由本服务独占，agent 只持有 Task/Assignment/Report 治理事实。
 - **network-relay**：只存收发端到端加密后的密文与公开资料，不持有用户身份与通讯录；身份密钥由客户端持有。
-- **sysmgr**：系统状态实时查询，SQLite 只存用户自己的知识（项目、端口用途、归属等）。
+- **sysmgr**：系统状态实时查询，SQLite 只存用户自己的知识（项目、端口用途、归属、公网放行登记等）与提议、意见、决定记录；凭据文件只记路径与权限元数据，不落凭据值。
 
 ## 仓库托管
 
